@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Request intake — captured demo evidence</title><style>
+*{box-sizing:border-box}body{margin:0;color:#172a3a;background:#f2f5f7;font-family:Segoe UI,Arial,sans-serif}nav{position:fixed;right:22px;top:18px;z-index:5;font-size:12px}nav a{margin-left:12px}a{color:#176c66}section{min-height:100vh;padding:38px 44px 26px;max-width:1100px;margin:auto;scroll-margin-top:0}.eyebrow{font-size:11px;letter-spacing:.16em;color:#59717b;font-weight:700}h1{font-size:32px;letter-spacing:-.04em;margin:15px 0 8px}h2{font-size:14px;margin:22px 0 9px}.lede{font-size:16px;line-height:1.5;max-width:850px;color:#415868}.badges{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 12px}.badges span{font-size:13px;background:#dcefe9;color:#135d4b;padding:9px 13px;border-radius:6px;font-weight:600}#uncertain .badges span{background:#fff0d3;color:#80520b}pre{background:white;border:1px solid #d7e1e6;border-left:4px solid #207b75;border-radius:6px;padding:16px 18px;font:12px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}footer{font-size:11px;line-height:1.8;color:#5e7581;padding-top:22px}.note{font-size:14px;line-height:1.6;max-width:850px}
+</style><nav><a href="#success">Success</a><a href="#uncertain">Uncertain</a><a href="#recovery">Recovery</a></nav>
+<section id="success"><div class="eyebrow">REQUEST INTAKE WORKFLOW / CAPTURED EVIDENCE</div><h1>One request. One real issue.</h1><p class="lede">The first POST returned 202 after commit. An identical repeat returned 200 with the same issue URL.</p><div class="badges"><span>202 accepted</span><span>200 identical repeat</span><span>1 issue</span></div><h2>Partner responses</h2><pre>{
+  &quot;first&quot;: {
+    &quot;status&quot;: 202,
+    &quot;body&quot;: {
+      &quot;state&quot;: &quot;queued&quot;,
+      &quot;issue_url&quot;: null,
+      &quot;request_id&quot;: &quot;REQ-796330083554&quot;
+    }
+  },
+  &quot;repeat&quot;: {
+    &quot;status&quot;: 200,
+    &quot;body&quot;: {
+      &quot;state&quot;: &quot;done&quot;,
+      &quot;issue_url&quot;: &quot;http://localhost:5612/demo/service-requests/issues/12&quot;,
+      &quot;request_id&quot;: &quot;REQ-796330083554&quot;
+    }
+  }
+}</pre><h2>Committed journal excerpt</h2><pre>{
+  &quot;request_id&quot;: &quot;REQ-796330083554&quot;,
+  &quot;state&quot;: &quot;done&quot;,
+  &quot;attempts&quot;: 1,
+  &quot;issue_url&quot;: &quot;http://localhost:5612/demo/service-requests/issues/12&quot;,
+  &quot;last_reason&quot;: &quot;Gitea returned 201&quot;,
+  &quot;attempt_history&quot;: [
+    {
+      &quot;outcome&quot;: &quot;delivered&quot;,
+      &quot;claimed_at&quot;: &quot;2026-12-03T20:34:44.030978+00:00&quot;,
+      &quot;finished_at&quot;: &quot;2026-12-03T20:34:44.401808+00:00&quot;,
+      &quot;reason&quot;: &quot;Gitea returned 201&quot;
+    }
+  ],
+  &quot;operator_history&quot;: []
+}</pre><footer>Real n8n + PostgreSQL + Gitea • Synthetic data • Snapshot, not a live operator console<br>Run 20261203T203443552Z · <a href="../evidence/demo/20261203T203443552Z/transcript.jsonl">Full timestamped transcript</a></footer></section>
+<section id="uncertain"><div class="eyebrow">REQUEST INTAKE WORKFLOW / CAPTURED EVIDENCE</div><h1>The issue exists. Delivery is uncertain.</h1><p class="lede">The test proxy forwarded the POST to real Gitea, then dropped its successful response. n8n did not send another POST.</p><div class="badges"><span>needs_review</span><span>1 attempt</span><span>1 real issue</span><span>0 automatic repeats</span></div><h2>Captured journal BEFORE operator recovery</h2><pre>{
+  &quot;request_id&quot;: &quot;REQ-796330083555&quot;,
+  &quot;state&quot;: &quot;needs_review&quot;,
+  &quot;attempts&quot;: 1,
+  &quot;issue_url&quot;: null,
+  &quot;last_reason&quot;: &quot;Transport result uncertain (ECONNRESET); inspect Gitea before retry&quot;,
+  &quot;attempt_history&quot;: [
+    {
+      &quot;outcome&quot;: &quot;uncertain&quot;,
+      &quot;claimed_at&quot;: &quot;2026-12-03T20:35:00.056739+00:00&quot;,
+      &quot;finished_at&quot;: &quot;2026-12-03T20:35:00.313051+00:00&quot;,
+      &quot;reason&quot;: &quot;Transport result uncertain (ECONNRESET); inspect Gitea before retry&quot;
+    }
+  ],
+  &quot;operator_history&quot;: []
+}</pre><h2>Independent Gitea / fault-injector observations</h2><pre>{
+  &quot;issue_url&quot;: &quot;http://localhost:5612/demo/service-requests/issues/13&quot;,
+  &quot;issue_count&quot;: 1,
+  &quot;proxy&quot;: {
+    &quot;forwarded&quot;: 1,
+    &quot;successful&quot;: 1,
+    &quot;dropped&quot;: 1
+  }
+}</pre><p class="note">The journal has no issue URL yet. The operator must verify the external marker and repository before attaching the existing issue.</p><footer>Real n8n + PostgreSQL + Gitea • Synthetic data • Snapshot, not a live operator console<br>Run 20261203T203443552Z · <a href="../evidence/demo/20261203T203443552Z/transcript.jsonl">Full timestamped transcript</a></footer></section>
+<section id="recovery"><div class="eyebrow">REQUEST INTAKE WORKFLOW / CAPTURED EVIDENCE</div><h1>Attach the existing issue.</h1><p class="lede">The operator verified the marker through Gitea API and attached the existing issue using the current revision. No second issue was created.</p><div class="badges"><span>done</span><span>1 issue</span><span>audited operator decision</span></div><h2>Journal AFTER operator recovery</h2><pre>{
+  &quot;request_id&quot;: &quot;REQ-796330083555&quot;,
+  &quot;state&quot;: &quot;done&quot;,
+  &quot;attempts&quot;: 1,
+  &quot;issue_url&quot;: &quot;http://localhost:5612/demo/service-requests/issues/13&quot;,
+  &quot;last_reason&quot;: &quot;Portfolio demo: verified exact external marker and target repository; attach existing issue&quot;,
+  &quot;attempt_history&quot;: [
+    {
+      &quot;outcome&quot;: &quot;uncertain&quot;,
+      &quot;claimed_at&quot;: &quot;2026-12-03T20:35:00.056739+00:00&quot;,
+      &quot;finished_at&quot;: &quot;2026-12-03T20:35:00.313051+00:00&quot;,
+      &quot;reason&quot;: &quot;Transport result uncertain (ECONNRESET); inspect Gitea before retry&quot;
+    }
+  ],
+  &quot;operator_history&quot;: [
+    {
+      &quot;decision&quot;: &quot;attach&quot;,
+      &quot;reason&quot;: &quot;Portfolio demo: verified exact external marker and target repository; attach existing issue&quot;,
+      &quot;actor&quot;: &quot;intake_operator&quot;
+    }
+  ]
+}</pre><footer>Real n8n + PostgreSQL + Gitea • Synthetic data • Snapshot, not a live operator console<br>Run 20261203T203443552Z · <a href="../evidence/demo/20261203T203443552Z/transcript.jsonl">Full timestamped transcript</a></footer></section>
+</html>

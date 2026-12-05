@@ -1,0 +1,87 @@
+{
+  "result": "PASS",
+  "date": "2026-12-05T14:28:12.725Z",
+  "interrupted_after_202": true,
+  "persisted_before_post": true,
+  "issue_number_not_saved": true,
+  "before": {
+    "request": {
+      "state": "needs_review",
+      "series": 1,
+      "details": "Printer at desk 4 stops halfway through a label.",
+      "subject": "Replace label printer",
+      "attempts": 1,
+      "priority": "normal",
+      "revision": 2,
+      "issue_url": null,
+      "attempt_id": "9d426463-8708-4c54-be1d-cc72cfb89751",
+      "claimed_at": "2026-12-05T14:28:04.05664+00:00",
+      "created_at": "2026-12-05T14:28:00.723254+00:00",
+      "request_id": "REQ-796480870592",
+      "updated_at": "2026-12-05T14:28:04.282167+00:00",
+      "last_reason": "Transport result uncertain (ECONNRESET); inspect Gitea before retry",
+      "issue_number": null,
+      "next_attempt_at": "2026-12-05T14:28:00.723254+00:00"
+    },
+    "attempt_history": [
+      {
+        "reason": "Transport result uncertain (ECONNRESET); inspect Gitea before retry",
+        "series": 1,
+        "outcome": "uncertain",
+        "attempt_id": "9d426463-8708-4c54-be1d-cc72cfb89751",
+        "claimed_at": "2026-12-05T14:28:04.05664+00:00",
+        "request_id": "REQ-796480870592",
+        "finished_at": "2026-12-05T14:28:04.282167+00:00",
+        "attempt_number": 1,
+        "retry_delay_seconds": null
+      }
+    ],
+    "operator_history": []
+  },
+  "after": {
+    "request": {
+      "state": "done",
+      "series": 1,
+      "details": "Printer at desk 4 stops halfway through a label.",
+      "subject": "Replace label printer",
+      "attempts": 1,
+      "priority": "normal",
+      "revision": 3,
+      "issue_url": "http://localhost:5615/demo/service-requests/issues/14",
+      "attempt_id": null,
+      "claimed_at": null,
+      "created_at": "2026-12-05T14:28:00.723254+00:00",
+      "request_id": "REQ-796480870592",
+      "updated_at": "2026-12-05T14:28:11.869935+00:00",
+      "last_reason": "Portfolio demo: verified exact external marker and target repository; attach existing issue",
+      "issue_number": 14,
+      "next_attempt_at": "2026-12-05T14:28:11.869935+00:00"
+    },
+    "attempt_history": [
+      {
+        "reason": "Transport result uncertain (ECONNRESET); inspect Gitea before retry",
+        "series": 1,
+        "outcome": "uncertain",
+        "attempt_id": "9d426463-8708-4c54-be1d-cc72cfb89751",
+        "claimed_at": "2026-12-05T14:28:04.05664+00:00",
+        "request_id": "REQ-796480870592",
+        "finished_at": "2026-12-05T14:28:04.282167+00:00",
+        "attempt_number": 1,
+        "retry_delay_seconds": null
+      }
+    ],
+    "operator_history": [
+      {
+        "id": 4,
+        "actor": "intake_operator",
+        "reason": "Portfolio demo: verified exact external marker and target repository; attach existing issue",
+        "decision": "attach",
+        "created_at": "2026-12-05T14:28:11.869935+00:00",
+        "request_id": "REQ-796480870592",
+        "new_revision": 3,
+        "old_revision": 2
+      }
+    ]
+  },
+  "issue_count": 1
+}

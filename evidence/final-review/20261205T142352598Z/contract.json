@@ -1,0 +1,180 @@
+{
+  "date": "2026-12-05T14:24:45.193Z",
+  "checks": [
+    {
+      "name": "malformed JSON",
+      "status": 400,
+      "body": {
+        "error": "invalid_json"
+      }
+    },
+    {
+      "name": "wrong key wins over malformed body",
+      "status": 401,
+      "body": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "null body",
+      "status": 400,
+      "body": {
+        "error": "invalid_body"
+      }
+    },
+    {
+      "name": "array body",
+      "status": 400,
+      "body": {
+        "error": "invalid_body"
+      }
+    },
+    {
+      "name": "unknown field",
+      "status": 400,
+      "body": {
+        "error": "invalid_body"
+      }
+    },
+    {
+      "name": "missing priority",
+      "status": 400,
+      "body": {
+        "error": "invalid_body"
+      }
+    },
+    {
+      "name": "invalid priority",
+      "status": 400,
+      "body": {
+        "error": "invalid_priority"
+      }
+    },
+    {
+      "name": "newline ID",
+      "status": 400,
+      "body": {
+        "error": "invalid_request_id"
+      }
+    },
+    {
+      "name": "13-digit ID",
+      "status": 400,
+      "body": {
+        "error": "invalid_request_id"
+      }
+    },
+    {
+      "name": "non-string subject",
+      "status": 400,
+      "body": {
+        "error": "invalid_subject"
+      }
+    },
+    {
+      "name": "121-character subject",
+      "status": 400,
+      "body": {
+        "error": "invalid_subject"
+      }
+    },
+    {
+      "name": "2001-character details",
+      "status": 400,
+      "body": {
+        "error": "invalid_details"
+      }
+    },
+    {
+      "name": "NUL text",
+      "status": 400,
+      "body": {
+        "error": "invalid_subject"
+      }
+    },
+    {
+      "name": "unpaired surrogate",
+      "status": 400,
+      "body": {
+        "error": "invalid_details"
+      }
+    },
+    {
+      "name": "unknown status",
+      "status": 404,
+      "body": {
+        "error": "not_found"
+      }
+    },
+    {
+      "name": "unauthorized status",
+      "status": 401,
+      "body": {
+        "error": "unauthorized"
+      }
+    },
+    {
+      "name": "invalid status ID",
+      "status": 400,
+      "body": {
+        "error": "invalid_request_id"
+      }
+    },
+    {
+      "name": "maximum Unicode/text boundaries",
+      "status": 202,
+      "body": {
+        "state": "queued",
+        "issue_url": null,
+        "request_id": "REQ-796480685194"
+      }
+    },
+    {
+      "name": "normalized duplicate",
+      "status": 200,
+      "body": {
+        "state": "done",
+        "issue_url": "http://localhost:5615/demo/service-requests/issues/4",
+        "request_id": "REQ-796480685194"
+      }
+    },
+    {
+      "name": "marker-looking partner content accepted as text",
+      "status": 202,
+      "body": {
+        "state": "queued",
+        "issue_url": null,
+        "request_id": "REQ-796480685196"
+      }
+    },
+    {
+      "name": "operator ignores injected marker in details",
+      "result": "PASS",
+      "issue": 5
+    },
+    {
+      "name": "journal outage intake",
+      "status": 503,
+      "body": {
+        "error": "journal_unavailable"
+      }
+    },
+    {
+      "name": "journal outage status",
+      "status": 503,
+      "body": {
+        "error": "journal_unavailable"
+      }
+    },
+    {
+      "name": "same ID after 503",
+      "status": 202,
+      "body": {
+        "state": "queued",
+        "issue_url": null,
+        "request_id": "REQ-796480685197"
+      }
+    }
+  ],
+  "result": "PASS"
+}

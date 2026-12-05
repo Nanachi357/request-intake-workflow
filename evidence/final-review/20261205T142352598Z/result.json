@@ -1,0 +1,296 @@
+{
+  "started_at": "2026-12-05T14:23:52.705Z",
+  "project": "request-intake-review-20261205t142352598z",
+  "ports": {
+    "n8n": 5614,
+    "gitea": 5615
+  },
+  "fresh_credentials": true,
+  "fresh_volumes": true,
+  "workspace_contains_space": true,
+  "manifest": [
+    {
+      "file": ".env.example",
+      "sha256": "dc1ee22ec23196d17c1897e75be9dde0f438972242947be24886d2b25fb63fd0"
+    },
+    {
+      "file": ".gitignore",
+      "sha256": "3e2c401cbf926704f7072e8140e38f703d06c97bb06a854d0faa0a49f5ce9cb8"
+    },
+    {
+      "file": "FINAL_REVIEW.md",
+      "sha256": "748c3dcc94d88f2f31d52b1a732911eee75fadcca26788aa51fe8bbadddbbbb3"
+    },
+    {
+      "file": "IMPLEMENTATION.md",
+      "sha256": "87c6158e1c303e34b04be118fc8a0b298d9cd8d9f9aa1c5240a5ee2b4393320d"
+    },
+    {
+      "file": "PORTFOLIO.md",
+      "sha256": "e13fd3bff2956efe67afe80fa163a066ea1a58e6badf68e76469bfcb7d84ab83"
+    },
+    {
+      "file": "README.md",
+      "sha256": "803b853164e4b2ab01372c136e90cac52785963341150a87e890b3b37b64333c"
+    },
+    {
+      "file": "RELIABILITY.md",
+      "sha256": "fde047a53e3bb6fb070ef083432b55c8d0dbbdc8e7fc2169245451892a964381"
+    },
+    {
+      "file": "compose.faults.yaml",
+      "sha256": "7e36f4aa18fef11542ea670ff912d9429eed46fdf2c5b161d2b2b7a3c40e1e35"
+    },
+    {
+      "file": "compose.yaml",
+      "sha256": "ee126dcf9d1ab727bc4f3b1e82ca023944dbbf08a58b8cb8b9cf7f332bfc5bcf"
+    },
+    {
+      "file": "db/init.sh",
+      "sha256": "cfa273a51a44613fff633e224f26e913b717558c365fbfbfd0879a6cded2b197"
+    },
+    {
+      "file": "db/reliability.sql",
+      "sha256": "a2801e7589d6f7afafc75151156b8b206ee8bfaef1e411c95d034e826f13774f"
+    },
+    {
+      "file": "db/schema.sql",
+      "sha256": "b854af0732d6d5e0d4fc6f76c30b8964d475130e8e44f290ea9a3dcaa5bc2fd1"
+    },
+    {
+      "file": "docs/DEMO.md",
+      "sha256": "f1b74a78e1ef64294a2ae0a617bf513d114aac158fe0a36221fa98df363e6abc"
+    },
+    {
+      "file": "docs/OPERATIONS.md",
+      "sha256": "8df337d1e1eb2127eae2243dbc4e508b27c7d6bc688e1def3763a707985659cc"
+    },
+    {
+      "file": "docs/evidence.html",
+      "sha256": "68beb4a95c2616ecfefe1aa67a1c3dbc8d7c8cfa69e633ce7ca1590ee48ef8f8"
+    },
+    {
+      "file": "docs/screenshots/00-manual-baseline.jpg",
+      "sha256": "636b59b96a640d1b84036c80588b303bcbdbd4b9c544759c02eec36b6e56afed"
+    },
+    {
+      "file": "docs/screenshots/01-gitea-success.jpg",
+      "sha256": "dfee5bc2d706e86d3ae1d29c1cb0f019226d4d6456e9d2d2291980c259a32157"
+    },
+    {
+      "file": "docs/screenshots/02-gitea-existing-issue.jpg",
+      "sha256": "384ad6b3ebc0e22b41b4f2806521d7c99f405e26a1e5f248ca621ec7f86b36ba"
+    },
+    {
+      "file": "docs/screenshots/03-journal-needs-review.jpg",
+      "sha256": "647b70b6bbaba8723b278928450d95db2e1384ffd64e254dbe9c5153cdae8338"
+    },
+    {
+      "file": "docs/screenshots/04-journal-recovered.jpg",
+      "sha256": "32c0790440522982cbca2d0c64f9db0f22d45a278d501e860ee30a0d7e9e885e"
+    },
+    {
+      "file": "docs/screenshots/05-journal-success.jpg",
+      "sha256": "9dfa9f91e7e2d6b40521d32200bdf706244d163cc38e047fc73808a30fa48c88"
+    },
+    {
+      "file": "evidence/api-smoke.json",
+      "sha256": "eeb9fdd50319bb8fe58f6c849b683241ddd318f813a748a2cd88f656266fcba8"
+    },
+    {
+      "file": "evidence/boundaries.json",
+      "sha256": "158e3a7b0de89a64fa2196ed6507fdda83282d7b291e457d40ec414a0363a577"
+    },
+    {
+      "file": "evidence/clean-setup.txt",
+      "sha256": "e7420b73f0ae73e48487240b4f556e7af12a1ab78527bfee5ed1610df15d44af"
+    },
+    {
+      "file": "evidence/contract.json",
+      "sha256": "c64a2ac0ba1de2bb89410c354c1b09f2f02685d15a1cdef16f89dabd6ba5fa30"
+    },
+    {
+      "file": "evidence/demo/20261203T203443552Z/recovered.json",
+      "sha256": "e6712c7365d44b1b22f6604177decf432f6453282d72486ed26e40c64569599f"
+    },
+    {
+      "file": "evidence/demo/20261203T203443552Z/session.json",
+      "sha256": "452fece37c50e52290aec8e5b4327ec1f7ea002628847260e22f727a5961e6f7"
+    },
+    {
+      "file": "evidence/demo/20261203T203443552Z/success-request.json",
+      "sha256": "186e8469fad47c6490aaa6da4c4ede343feedf0da8d12a918f6638c37472de8a"
+    },
+    {
+      "file": "evidence/demo/20261203T203443552Z/success.json",
+      "sha256": "03776af6cbbf455a123481f52bb0ae3b30c23e1d8244d3f3f39574cf51cbb44d"
+    },
+    {
+      "file": "evidence/demo/20261203T203443552Z/transcript.jsonl",
+      "sha256": "2aabeef0630bae37fbd6dd8e4631b2ed0b80012dcce1d172fae609127c2a2ab7"
+    },
+    {
+      "file": "evidence/demo/20261203T203443552Z/uncertain-request.json",
+      "sha256": "9d98931e57ba390d1d0dded444c4b6d7b5157eb44e883dfb2f315dc7f9cd5d88"
+    },
+    {
+      "file": "evidence/demo/20261203T203443552Z/uncertain.json",
+      "sha256": "dafcf8a855bebf031f1adafad9c233474f34771478f8d19b30ccee191bb9e163"
+    },
+    {
+      "file": "evidence/demo/latest.json",
+      "sha256": "452fece37c50e52290aec8e5b4327ec1f7ea002628847260e22f727a5961e6f7"
+    },
+    {
+      "file": "evidence/demo/manual-baseline.json",
+      "sha256": "481e8c2447e2ab30c615c307614c3f8a7804713a0b31936f6792ecc014834e82"
+    },
+    {
+      "file": "evidence/latest.json",
+      "sha256": "8d44058879471195149e45b1d4d88a9dca408eac52946670d83be1dd69d8a48a"
+    },
+    {
+      "file": "evidence/reliability.json",
+      "sha256": "18a32c9d771206f4e744a094c173938db548cebe0e0c2e74bdf4b1a501e71f97"
+    },
+    {
+      "file": "evidence/timeout-quarantine.json",
+      "sha256": "d5b91ccca6955a539ff7b3670124ac66ab540d9b3b6d4f4c774fd80172911769"
+    },
+    {
+      "file": "fixtures/expected-responses.json",
+      "sha256": "c077c775efd862438aaa072a4b4fd173bd61b830e204aee093aba681e52752c3"
+    },
+    {
+      "file": "fixtures/request.json",
+      "sha256": "b42ff0100c308a6af540141e2e42fdceca1b599c18bb57efd10c184691fb8823"
+    },
+    {
+      "file": "scripts/audit-secrets.mjs",
+      "sha256": "61e3243918f115b77cba8d7e031d667def75bf71631f26f56282fd8852b3766b"
+    },
+    {
+      "file": "scripts/build-workflows.mjs",
+      "sha256": "9774d10d96cffbc55c25002426ee8bfa243995fbb3b6eefe31633ad43b2f3439"
+    },
+    {
+      "file": "scripts/classify-failure.code.js",
+      "sha256": "436a305881a05cd956411d643865019a77ac73d8a51518fab978e51ca8f203a9"
+    },
+    {
+      "file": "scripts/client.mjs",
+      "sha256": "c0ff2bdb7da8d6831cccbf13f9cd4cf115848d770608e0f42defa7faa608cfc5"
+    },
+    {
+      "file": "scripts/demo.mjs",
+      "sha256": "b7c3789ce6c8a6a877a5aad8cf6420474263c46242f19ed47fe64ad794a29b99"
+    },
+    {
+      "file": "scripts/fault-proxy.mjs",
+      "sha256": "8f7a8050dc4b7e1c30de9d694aa7878cd6b5afc18ff4aae82d48fa35206bed3b"
+    },
+    {
+      "file": "scripts/gitea-finish.sh",
+      "sha256": "b67637c99d00d4b15c8f2503d6e54250a15b0be2677b18d9f055052c5192a4f9"
+    },
+    {
+      "file": "scripts/issue-marker.mjs",
+      "sha256": "fc4f2a1d2dce51fb129714dbfad4cb89f949e5f0e5343ad5710ebbd924a3c180"
+    },
+    {
+      "file": "scripts/operator.mjs",
+      "sha256": "42893e01c4c275c48b2ce2a066e9c73effdc0d78e7b7e15783e80af8a8933849"
+    },
+    {
+      "file": "scripts/preview-docs.mjs",
+      "sha256": "cef45d86809fa9374f3d874b9e67c89d6aae943818ac01adbab461a75fb78807"
+    },
+    {
+      "file": "scripts/render-demo.mjs",
+      "sha256": "924ed6c2ea6c3de2df001fae8d6ee25c639c7564717dec17d13eb980cc96cc64"
+    },
+    {
+      "file": "scripts/setup.mjs",
+      "sha256": "1437c51fb7a52d4a7d0e61b7687052f723560817d446b1acbdd61f91fe8c59f6"
+    },
+    {
+      "file": "scripts/verify-boundaries.mjs",
+      "sha256": "4828dbae2e822dc433ed119ae045e513161acd94f4de4057cc0301fc2c67418a"
+    },
+    {
+      "file": "scripts/verify-clean.mjs",
+      "sha256": "e9cff18a4111d158412ad1e3181019242330629a91df51f46be8f807d3446dde"
+    },
+    {
+      "file": "scripts/verify-contract.mjs",
+      "sha256": "efb15d10bc38b7460af3794253a37540a2481147d4166003fa6212322489f98b"
+    },
+    {
+      "file": "scripts/verify-demo-recovery.mjs",
+      "sha256": "bd5859896d23bc888a694d8dbcd655abce7c4ac548b5b78a7162f3f28595f606"
+    },
+    {
+      "file": "scripts/verify-reliability.mjs",
+      "sha256": "cb27f862cfbfaac2266b33cceef58193474c9e77e4c39211e8c21f19d54fedb9"
+    },
+    {
+      "file": "scripts/verify.mjs",
+      "sha256": "b76690f182a39559a4fd2a08873ff1516cdc2b6ad1f020c2c6065643db1a072e"
+    },
+    {
+      "file": "workflows/delivery.json",
+      "sha256": "356963a93ce59d627729fec4e069778f517649d5997e2b0fac346cd286d0f97a"
+    },
+    {
+      "file": "workflows/intake.json",
+      "sha256": "4bc8f69d9b7f5a1ad427384a11faf6f495caca1f236d0453ef5c5e90264b1567"
+    }
+  ],
+  "steps": [
+    {
+      "name": "setup",
+      "result": "PASS",
+      "seconds": 39.3
+    },
+    {
+      "name": "W1-W3",
+      "result": "PASS",
+      "seconds": 13.1
+    },
+    {
+      "name": "contract",
+      "result": "PASS",
+      "seconds": 5.3
+    },
+    {
+      "name": "W4-W6",
+      "result": "PASS",
+      "seconds": 144.6
+    },
+    {
+      "name": "boundaries",
+      "result": "PASS",
+      "seconds": 1.2
+    },
+    {
+      "name": "setup-rerun",
+      "result": "PASS",
+      "seconds": 23.2
+    },
+    {
+      "name": "post-rerun",
+      "result": "PASS",
+      "seconds": 11
+    },
+    {
+      "name": "demo-interruption-recovery",
+      "result": "PASS",
+      "seconds": 34.5
+    }
+  ],
+  "tested_sources_unchanged": true,
+  "clean_credentials_absent_from_evidence": true,
+  "result": "PASS",
+  "review_resources_removed": true,
+  "finished_at": "2026-12-05T14:28:26.718Z"
+}

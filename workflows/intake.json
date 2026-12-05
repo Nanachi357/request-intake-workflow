@@ -1,0 +1,374 @@
+{
+  "id": "intake-local",
+  "name": "Service requests - intake and status",
+  "active": false,
+  "nodes": [
+    {
+      "id": "5",
+      "name": "Partner POST",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "service-requests",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryData": true,
+          "binaryPropertyName": "data"
+        }
+      },
+      "webhookId": "partner-post"
+    },
+    {
+      "id": "1",
+      "name": "Validate partner and body",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const x=$json; const fail=(code,error)=>[{json:{code,body:{error}}}];\nif(!$env.PARTNER_KEY||x.headers['x-partner-key']!==$env.PARTNER_KEY) return fail(401,'unauthorized');\nlet b;\ntry { const raw=await this.helpers.getBinaryDataBuffer(0,'data'); b=JSON.parse(raw.toString('utf8')); }\ncatch { return fail(400,'invalid_json'); }\nif(!b||Array.isArray(b)||typeof b!=='object'||Object.keys(b).sort().join(',')!=='details,priority,request_id,subject')return fail(400,'invalid_body');\nif(typeof b.request_id!=='string'||!/^REQ-[0-9]{1,12}$/.test(b.request_id)||b.request_id.trim()!==b.request_id)return fail(400,'invalid_request_id');\nfor(const [key,max] of [['subject',120],['details',2000]]){if(typeof b[key]!=='string'||!b[key].isWellFormed()||b[key].includes(String.fromCharCode(0)))return fail(400,'invalid_'+key);b[key]=b[key].trim();if([...b[key]].length<1||[...b[key]].length>max)return fail(400,'invalid_'+key);}\nif(!['normal','high'].includes(b.priority))return fail(400,'invalid_priority');\nreturn [{json:{valid:true,...b}}];"
+      }
+    },
+    {
+      "id": "6",
+      "name": "Valid intake?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "Valid intake?",
+              "leftValue": "={{ $json.valid === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2",
+      "name": "Commit intake",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT accept_request($1,$2,$3,$4) AS result",
+        "options": {
+          "queryReplacement": "={{ [$json.request_id,$json.subject,$json.details,$json.priority] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "journal-local",
+          "name": "Journal PostgreSQL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "7",
+      "name": "Database response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        100
+      ],
+      "parameters": {
+        "jsCode": "return [{json:$json.result}];"
+      }
+    },
+    {
+      "id": "8",
+      "name": "Journal unavailable",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        320
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{code:503,body:{error:'journal_unavailable'}}}];"
+      }
+    },
+    {
+      "id": "9",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.code }}"
+        }
+      }
+    },
+    {
+      "id": "10",
+      "name": "Partner status",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        600
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "request-status",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "partner-status"
+    },
+    {
+      "id": "3",
+      "name": "Validate status access",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        600
+      ],
+      "parameters": {
+        "jsCode": "if(!$env.PARTNER_KEY||$json.headers['x-partner-key']!==$env.PARTNER_KEY)return [{json:{code:401,body:{error:'unauthorized'}}}];const id=$json.query?.request_id;if(typeof id!=='string'||!/^REQ-[0-9]{1,12}$/.test(id)||id.trim()!==id)return [{json:{code:400,body:{error:'invalid_request_id'}}}];return [{json:{valid:true,request_id:id}}];"
+      }
+    },
+    {
+      "id": "11",
+      "name": "Valid status?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        600
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "Valid status?",
+              "leftValue": "={{ $json.valid === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4",
+      "name": "Read status",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        720,
+        600
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT CASE WHEN count(*)=0 THEN jsonb_build_object('code',404,'body',jsonb_build_object('error','not_found')) ELSE jsonb_build_object('code',200,'body',jsonb_build_object('request_id',max(request_id),'state',max(state),'issue_url',max(issue_url))) END AS result FROM requests WHERE request_id=$1",
+        "options": {
+          "queryReplacement": "={{ [$json.request_id] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "journal-local",
+          "name": "Journal PostgreSQL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    }
+  ],
+  "connections": {
+    "Partner POST": {
+      "main": [
+        [
+          {
+            "node": "Validate partner and body",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate partner and body": {
+      "main": [
+        [
+          {
+            "node": "Valid intake?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid intake?": {
+      "main": [
+        [
+          {
+            "node": "Commit intake",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Commit intake": {
+      "main": [
+        [
+          {
+            "node": "Database response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Journal unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Database response": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Journal unavailable": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Partner status": {
+      "main": [
+        [
+          {
+            "node": "Validate status access",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate status access": {
+      "main": [
+        [
+          {
+            "node": "Valid status?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid status?": {
+      "main": [
+        [
+          {
+            "node": "Read status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read status": {
+      "main": [
+        [
+          {
+            "node": "Database response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Journal unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "versionId": "8ac0e8d9-36a8-4d1c-8f5f-2646baf9e100"
+}

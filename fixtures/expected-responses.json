@@ -1,0 +1,9 @@
+{
+  "first": {"status":202,"body":{"request_id":"REQ-1042","state":"queued","issue_url":null}},
+  "repeat_done": {"status":200,"body":{"request_id":"REQ-1042","state":"done","issue_url":"http://localhost:5612/demo/service-requests/issues/<number>"}},
+  "conflict": {"status":409,"body":{"error":"request_id_conflict"}},
+  "invalid_body": {"status":400,"body":{"error":"invalid_subject"}},
+  "invalid_key": {"status":401,"body":{"error":"unauthorized"}},
+  "journal_unavailable": {"status":503,"body":{"error":"journal_unavailable"}},
+  "unknown_status": {"status":404,"body":{"error":"not_found"}}
+}

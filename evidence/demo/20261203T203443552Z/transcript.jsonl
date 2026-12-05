@@ -1,0 +1,8 @@
+{"at":"2026-12-03T20:34:43.859Z","event":"partner.submit","request":{"request_id":"REQ-796330083554","subject":"Replace barcode scanner","details":"Scanner at desk 3 no longer reads labels.","priority":"high"}}
+{"at":"2026-12-03T20:34:43.943Z","event":"partner.accepted","status":202,"body":{"state":"queued","issue_url":null,"request_id":"REQ-796330083554"}}
+{"at":"2026-12-03T20:34:44.826Z","event":"partner.identical_repeat","status":200,"body":{"state":"done","issue_url":"http://localhost:5612/demo/service-requests/issues/12","request_id":"REQ-796330083554"}}
+{"at":"2026-12-03T20:34:44.826Z","event":"delivery.done","request_id":"REQ-796330083554","issue_url":"http://localhost:5612/demo/service-requests/issues/12","issue_count":1}
+{"at":"2026-12-03T20:34:56.492Z","event":"partner.accepted_uncertain","request":{"request_id":"REQ-796330083555","subject":"Replace label printer","details":"Printer at desk 4 stops halfway through a label.","priority":"normal"},"status":202,"body":{"state":"queued","issue_url":null,"request_id":"REQ-796330083555"}}
+{"at":"2026-12-03T20:35:10.054Z","event":"delivery.needs_review","request_id":"REQ-796330083555","state":"needs_review","attempts":1,"issue_url":"http://localhost:5612/demo/service-requests/issues/13","issue_count":1,"proxy":{"forwarded":1,"successful":1,"dropped":1}}
+{"at":"2026-12-03T20:35:31.551Z","event":"configuration.restored","delivery":"direct Gitea","claim_pause":0}
+{"at":"2026-12-03T20:38:33.911Z","event":"operator.attach","request_id":"REQ-796330083555","decision":{"applied":true,"revision":3,"request_id":"REQ-796330083555"},"state":"done","issue_url":"http://localhost:5612/demo/service-requests/issues/13","issue_count":1}

@@ -1,0 +1,61 @@
+{
+  "captured_at": "2026-12-03T20:34:44.827Z",
+  "request": {
+    "request_id": "REQ-796330083554",
+    "subject": "Replace barcode scanner",
+    "details": "Scanner at desk 3 no longer reads labels.",
+    "priority": "high"
+  },
+  "accepted": {
+    "status": 202,
+    "body": {
+      "state": "queued",
+      "issue_url": null,
+      "request_id": "REQ-796330083554"
+    }
+  },
+  "repeated": {
+    "status": 200,
+    "body": {
+      "state": "done",
+      "issue_url": "http://localhost:5612/demo/service-requests/issues/12",
+      "request_id": "REQ-796330083554"
+    }
+  },
+  "journal": {
+    "request": {
+      "state": "done",
+      "series": 1,
+      "details": "Scanner at desk 3 no longer reads labels.",
+      "subject": "Replace barcode scanner",
+      "attempts": 1,
+      "priority": "high",
+      "revision": 2,
+      "issue_url": "http://localhost:5612/demo/service-requests/issues/12",
+      "attempt_id": "36bc8af8-d7de-47c7-927e-9a61a98e8a64",
+      "claimed_at": "2026-12-03T20:34:44.030978+00:00",
+      "created_at": "2026-12-03T20:34:43.925613+00:00",
+      "request_id": "REQ-796330083554",
+      "updated_at": "2026-12-03T20:34:44.401808+00:00",
+      "last_reason": "Gitea returned 201",
+      "issue_number": 12,
+      "next_attempt_at": "2026-12-03T20:34:43.925613+00:00"
+    },
+    "attempt_history": [
+      {
+        "reason": "Gitea returned 201",
+        "series": 1,
+        "outcome": "delivered",
+        "attempt_id": "36bc8af8-d7de-47c7-927e-9a61a98e8a64",
+        "claimed_at": "2026-12-03T20:34:44.030978+00:00",
+        "request_id": "REQ-796330083554",
+        "finished_at": "2026-12-03T20:34:44.401808+00:00",
+        "attempt_number": 1,
+        "retry_delay_seconds": null
+      }
+    ],
+    "operator_history": []
+  },
+  "issue_count": 1,
+  "elapsed_seconds": 0.97
+}

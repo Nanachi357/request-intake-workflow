@@ -1,0 +1,77 @@
+{
+  "result": "PASS",
+  "date": "2026-12-05T14:27:16.232Z",
+  "classifications": [
+    {
+      "name": "connection refused",
+      "outcome": "safe_before_send"
+    },
+    {
+      "name": "DNS not found",
+      "outcome": "safe_before_send"
+    },
+    {
+      "name": "temporary DNS failure",
+      "outcome": "safe_before_send"
+    },
+    {
+      "name": "timeout",
+      "outcome": "uncertain"
+    },
+    {
+      "name": "reset after send",
+      "outcome": "uncertain"
+    },
+    {
+      "name": "contradictory transport codes",
+      "outcome": "uncertain"
+    },
+    {
+      "name": "unstructured text mentioning refusal",
+      "outcome": "uncertain"
+    },
+    {
+      "name": "5xx response with untrusted code in body",
+      "outcome": "uncertain"
+    },
+    {
+      "name": "authorization rejected",
+      "outcome": "rejected"
+    },
+    {
+      "name": "configuration rejected",
+      "outcome": "rejected"
+    }
+  ],
+  "empty_key_checks": [
+    {
+      "name": "Validate partner and body",
+      "status": 401
+    },
+    {
+      "name": "Validate status access",
+      "status": 401
+    }
+  ],
+  "null_revision_check": {
+    "error": "state_or_revision_conflict",
+    "applied": false
+  },
+  "operator_permissions": [
+    {
+      "sql": "SELECT * FROM requests LIMIT 1;",
+      "rejected": true
+    },
+    {
+      "sql": "SELECT * FROM claim_request();",
+      "rejected": true
+    }
+  ],
+  "restored_configuration": {
+    "DELIVERY_URL": "http://gitea:3000/api/v1/repos/demo/service-requests/issues",
+    "RETRY_DELAY_1": "5",
+    "RETRY_DELAY_2": "20",
+    "STALE_SECONDS": "60",
+    "CLAIM_PAUSE_SECONDS": "0"
+  }
+}

@@ -1,0 +1,562 @@
+{
+  "id": "delivery-local",
+  "name": "Service requests - delivery",
+  "active": false,
+  "nodes": [
+    {
+      "id": "19",
+      "name": "Every two seconds",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "20",
+      "name": "Quarantine stale sending",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT quarantine_stale($1::int)",
+        "options": {
+          "queryReplacement": "={{ [Number($env.STALE_SECONDS)] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "journal-local",
+          "name": "Journal PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "12",
+      "name": "Claim one ready request",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM claim_request()",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "journal-local",
+          "name": "Journal PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "21",
+      "name": "Claim acquired?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "Claim acquired?",
+              "leftValue": "={{ typeof $json.request_id === \"string\" && typeof $json.attempt_id === \"string\" && $json.state === \"sending\" }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "13",
+      "name": "Create Gitea issue",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1920,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.DELIVERY_URL }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {title:\"[\"+$json.request_id+\"] \"+$json.subject, body:\"Priority: \"+$json.priority+\"\\n\\n\"+$json.details+\"\\n\\nExternal-Request-ID: \"+$json.request_id} }}",
+        "options": {
+          "timeout": 5000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "retryOnFail": false,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "gitea-local",
+          "name": "Gitea demo issue token"
+        }
+      }
+    },
+    {
+      "id": "22",
+      "name": "Test pause enabled?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "Test pause enabled?",
+              "leftValue": "={{ Number($env.CLAIM_PAUSE_SECONDS) > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "23",
+      "name": "Test pause after claim",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        -240
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ Number($env.CLAIM_PAUSE_SECONDS) }}",
+        "unit": "seconds"
+      },
+      "webhookId": "claim-pause"
+    },
+    {
+      "id": "18",
+      "name": "Check current sending lease",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM requests WHERE request_id=$1 AND state='sending' AND attempt_id=$2::uuid AND claimed_at>now()-make_interval(secs=>$3::int)",
+        "options": {
+          "queryReplacement": "={{ [$('Claim one ready request').item.json.request_id,$('Claim one ready request').item.json.attempt_id,Number($env.STALE_SECONDS)] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "journal-local",
+          "name": "Journal PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "24",
+      "name": "Lease still owned?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "Lease still owned?",
+              "leftValue": "={{ typeof $json.request_id === \"string\" && typeof $json.attempt_id === \"string\" }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "25",
+      "name": "Issue created?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "Issue created?",
+              "leftValue": "={{ $json.statusCode === 201 && Number.isInteger($json.body?.number) && typeof $json.body?.html_url === \"string\" }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "14",
+      "name": "Commit issue result",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2400,
+        -240
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT finish_attempt($3,$4::uuid,'delivered','Gitea returned 201',$1,$2) AS result",
+        "options": {
+          "queryReplacement": "={{ [$json.body.number,$json.body.html_url,$('Claim one ready request').item.json.request_id,$('Claim one ready request').item.json.attempt_id] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "journal-local",
+          "name": "Journal PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "15",
+      "name": "Classify delivery failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        240
+      ],
+      "parameters": {
+        "jsCode": "// n8n HTTP Request v4.2 retains the transport reason object on its error output.\n// Never infer safety from timeout/reset messages, HTTP 5xx, or arbitrary strings.\nconst safeCodes = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN']);\nconst codes = [];\nfunction inspect(value, depth = 0) {\n  if (!value || typeof value !== 'object' || depth > 5) return;\n  if (typeof value.code === 'string') codes.push(value.code);\n  for (const key of ['cause', 'error', 'reason']) inspect(value[key], depth + 1);\n}\ninspect($json.error);\nconst code = codes.length && codes.every(c => safeCodes.has(c)) ? codes[0] : undefined;\nconst status = $json.statusCode;\nconst outcome = code ? 'safe_before_send' :\n  [400,401,403,404,405,422].includes(status) ? 'rejected' : 'uncertain';\nconst reason = code ? 'Confirmed pre-send transport failure: ' + code :\n  Number.isInteger(status) ? 'Gitea HTTP ' + status + '; ' + (outcome === 'rejected' ? 'check configuration or authorization' : 'issue may exist') :\n  'Transport result uncertain (' + (codes[0] || 'unclassified') + '); inspect Gitea before retry';\nreturn [{json:{outcome,reason}}];\n"
+      }
+    },
+    {
+      "id": "26",
+      "name": "Confirmed before send?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "Confirmed before send?",
+              "leftValue": "={{ $json.outcome === \"safe_before_send\" }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "16",
+      "name": "Schedule safe retry or exhaust budget",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2880,
+        120
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT finish_attempt($1,$2::uuid,$3,$4,NULL,NULL,$5::int,$6::int) AS result",
+        "options": {
+          "queryReplacement": "={{ [$('Claim one ready request').item.json.request_id,$('Claim one ready request').item.json.attempt_id,$json.outcome,$json.reason,Number($env.RETRY_DELAY_1),Number($env.RETRY_DELAY_2)] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "journal-local",
+          "name": "Journal PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "17",
+      "name": "Quarantine uncertain or rejected delivery",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2880,
+        400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT finish_attempt($1,$2::uuid,$3,$4,NULL,NULL,$5::int,$6::int) AS result",
+        "options": {
+          "queryReplacement": "={{ [$('Claim one ready request').item.json.request_id,$('Claim one ready request').item.json.attempt_id,$json.outcome,$json.reason,Number($env.RETRY_DELAY_1),Number($env.RETRY_DELAY_2)] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "journal-local",
+          "name": "Journal PostgreSQL"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every two seconds": {
+      "main": [
+        [
+          {
+            "node": "Quarantine stale sending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quarantine stale sending": {
+      "main": [
+        [
+          {
+            "node": "Claim one ready request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim one ready request": {
+      "main": [
+        [
+          {
+            "node": "Claim acquired?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim acquired?": {
+      "main": [
+        [
+          {
+            "node": "Test pause enabled?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test pause enabled?": {
+      "main": [
+        [
+          {
+            "node": "Test pause after claim",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check current sending lease",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test pause after claim": {
+      "main": [
+        [
+          {
+            "node": "Check current sending lease",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check current sending lease": {
+      "main": [
+        [
+          {
+            "node": "Lease still owned?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lease still owned?": {
+      "main": [
+        [
+          {
+            "node": "Create Gitea issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Gitea issue": {
+      "main": [
+        [
+          {
+            "node": "Issue created?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify delivery failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Issue created?": {
+      "main": [
+        [
+          {
+            "node": "Commit issue result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify delivery failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify delivery failure": {
+      "main": [
+        [
+          {
+            "node": "Confirmed before send?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmed before send?": {
+      "main": [
+        [
+          {
+            "node": "Schedule safe retry or exhaust budget",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Quarantine uncertain or rejected delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "versionId": "f36f9b7d-8247-4068-9695-217168423809"
+}

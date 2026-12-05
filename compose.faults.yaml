@@ -1,0 +1,6 @@
+# Test-only: keep the real Gitea container/network alive when its web process is stopped.
+# The stock finish script shuts down the entire container, which can yield a network timeout.
+services:
+  gitea:
+    volumes:
+      - ./scripts/gitea-finish.sh:/etc/s6/gitea/finish:ro

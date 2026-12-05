@@ -1,0 +1,26 @@
+{
+  "captured_at": "2026-12-03T20:36:30.855Z",
+  "method": "Observed browser UI replay of manual coordinator issue creation; login and initial repository navigation excluded. This is an operation count, not a human time study.",
+  "issue_url": "http://localhost:5612/demo/service-requests/issues/14",
+  "before_coordinator_operations": 4,
+  "actions": [
+    {
+      "at": "2026-12-03T20:36:06.938Z",
+      "action": "Open New issue"
+    },
+    {
+      "at": "2026-12-03T20:36:13.157Z",
+      "action": "Enter issue title"
+    },
+    {
+      "at": "2026-12-03T20:36:18.169Z",
+      "action": "Enter issue body including priority and details"
+    },
+    {
+      "at": "2026-12-03T20:36:22.323Z",
+      "action": "Submit Create issue"
+    }
+  ],
+  "after_coordinator_issue_creation_operations": 0,
+  "partner_submission_operations_each_path": 1
+}

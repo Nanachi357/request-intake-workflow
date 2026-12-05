@@ -1,0 +1,122 @@
+{
+  "date": "2026-12-05T14:27:39.524Z",
+  "request": {
+    "request_id": "REQ-796480859524",
+    "subject": "Replace barcode scanner",
+    "details": "Scanner at desk 3 no longer reads labels.",
+    "priority": "high"
+  },
+  "checks": [
+    {
+      "name": "W1 accepted after commit",
+      "status": 202,
+      "body": {
+        "state": "queued",
+        "issue_url": null,
+        "request_id": "REQ-796480859524"
+      }
+    },
+    {
+      "name": "W1 delivered",
+      "status": 200,
+      "body": {
+        "state": "done",
+        "issue_url": "http://localhost:5615/demo/service-requests/issues/11",
+        "request_id": "REQ-796480859524"
+      }
+    },
+    {
+      "name": "W1 real Gitea issue",
+      "number": 11,
+      "url": "http://localhost:5615/demo/service-requests/issues/11",
+      "title": "[REQ-796480859524] Replace barcode scanner",
+      "body": "Priority: high\n\nScanner at desk 3 no longer reads labels.\n\nExternal-Request-ID: REQ-796480859524"
+    },
+    {
+      "name": "W2 ten concurrent normalized repeats and conflict",
+      "repeatStatuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "conflict": {
+        "status": 409,
+        "body": {
+          "error": "request_id_conflict"
+        }
+      }
+    },
+    {
+      "name": "W2 concurrent first intake",
+      "request_id": "REQ-796480859525",
+      "statuses": [
+        200,
+        200,
+        202,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "journalRows": 1,
+      "result": {
+        "state": "done",
+        "issue_url": "http://localhost:5615/demo/service-requests/issues/12",
+        "request_id": "REQ-796480859525"
+      }
+    },
+    {
+      "name": "W3 invalid inputs leave journal and Gitea unchanged",
+      "badKey": {
+        "status": 401,
+        "body": {
+          "error": "unauthorized"
+        }
+      },
+      "badSubject": {
+        "status": 400,
+        "body": {
+          "error": "invalid_subject"
+        }
+      },
+      "rowsBefore": 11,
+      "rowsAfter": 11,
+      "issuesBefore": 12,
+      "issuesAfter": 12
+    },
+    {
+      "name": "Empty queue is idle",
+      "waitMs": 6500,
+      "issuesBefore": 12,
+      "issuesAfter": 12
+    }
+  ],
+  "journal": {
+    "request_id": "REQ-796480859524",
+    "subject": "Replace barcode scanner",
+    "details": "Scanner at desk 3 no longer reads labels.",
+    "priority": "high",
+    "state": "done",
+    "attempts": 1,
+    "attempt_id": "cdd7cee4-437d-4240-8988-e5e092f016ba",
+    "claimed_at": "2026-12-05T14:27:40.036106+00:00",
+    "next_attempt_at": "2026-12-05T14:27:39.668959+00:00",
+    "last_reason": "Gitea returned 201",
+    "issue_number": 11,
+    "issue_url": "http://localhost:5615/demo/service-requests/issues/11",
+    "created_at": "2026-12-05T14:27:39.668959+00:00",
+    "updated_at": "2026-12-05T14:27:40.191141+00:00",
+    "series": 1,
+    "revision": 2
+  }
+}

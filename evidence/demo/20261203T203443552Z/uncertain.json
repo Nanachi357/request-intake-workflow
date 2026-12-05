@@ -1,0 +1,63 @@
+{
+  "captured_at": "2026-12-03T20:35:10.044Z",
+  "request": {
+    "request_id": "REQ-796330083555",
+    "subject": "Replace label printer",
+    "details": "Printer at desk 4 stops halfway through a label.",
+    "priority": "normal"
+  },
+  "accepted": {
+    "status": 202,
+    "body": {
+      "state": "queued",
+      "issue_url": null,
+      "request_id": "REQ-796330083555"
+    }
+  },
+  "journal": {
+    "request": {
+      "state": "needs_review",
+      "series": 1,
+      "details": "Printer at desk 4 stops halfway through a label.",
+      "subject": "Replace label printer",
+      "attempts": 1,
+      "priority": "normal",
+      "revision": 2,
+      "issue_url": null,
+      "attempt_id": "d4702a76-fe3c-4fde-8de3-523b622ff5ff",
+      "claimed_at": "2026-12-03T20:35:00.056739+00:00",
+      "created_at": "2026-12-03T20:34:56.447822+00:00",
+      "request_id": "REQ-796330083555",
+      "updated_at": "2026-12-03T20:35:00.313051+00:00",
+      "last_reason": "Transport result uncertain (ECONNRESET); inspect Gitea before retry",
+      "issue_number": null,
+      "next_attempt_at": "2026-12-03T20:34:56.447822+00:00"
+    },
+    "attempt_history": [
+      {
+        "reason": "Transport result uncertain (ECONNRESET); inspect Gitea before retry",
+        "series": 1,
+        "outcome": "uncertain",
+        "attempt_id": "d4702a76-fe3c-4fde-8de3-523b622ff5ff",
+        "claimed_at": "2026-12-03T20:35:00.056739+00:00",
+        "request_id": "REQ-796330083555",
+        "finished_at": "2026-12-03T20:35:00.313051+00:00",
+        "attempt_number": 1,
+        "retry_delay_seconds": null
+      }
+    ],
+    "operator_history": []
+  },
+  "gitea_issue": {
+    "number": 13,
+    "url": "http://localhost:5612/demo/service-requests/issues/13",
+    "title": "[REQ-796330083555] Replace label printer",
+    "body": "Priority: normal\n\nPrinter at desk 4 stops halfway through a label.\n\nExternal-Request-ID: REQ-796330083555"
+  },
+  "issue_count": 1,
+  "proxy": {
+    "forwarded": 1,
+    "successful": 1,
+    "dropped": 1
+  }
+}

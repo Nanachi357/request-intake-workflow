@@ -1,0 +1,79 @@
+name: request-intake-workflow
+services:
+  postgres:
+    image: postgres:16.11-alpine
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      N8N_DB_PASSWORD: ${N8N_DB_PASSWORD}
+      GITEA_DB_PASSWORD: ${GITEA_DB_PASSWORD}
+      JOURNAL_DB_PASSWORD: ${JOURNAL_DB_PASSWORD}
+      OPERATOR_DB_PASSWORD: ${OPERATOR_DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+      - ./db/schema.sql:/schema.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U postgres']
+      interval: 2s
+      timeout: 3s
+      retries: 40
+  gitea:
+    image: gitea/gitea:1.25.2
+    environment:
+      GITEA__database__DB_TYPE: postgres
+      GITEA__database__HOST: postgres:5432
+      GITEA__database__NAME: gitea
+      GITEA__database__USER: gitea
+      GITEA__database__PASSWD: ${GITEA_DB_PASSWORD}
+      GITEA__security__INSTALL_LOCK: 'true'
+      GITEA__server__ROOT_URL: http://localhost:${GITEA_PORT:-5612}/
+      GITEA__server__DISABLE_SSH: 'true'
+      GITEA__service__DISABLE_REGISTRATION: 'true'
+      GITEA__log__LEVEL: Warn
+    ports: ['127.0.0.1:${GITEA_PORT:-5612}:3000']
+    volumes: [gitea_data:/data]
+    depends_on:
+      postgres: {condition: service_healthy}
+  n8n:
+    image: n8nio/n8n:2.10.4
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: n8n
+      DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:${N8N_PORT:-5611}/
+      N8N_SECURE_COOKIE: 'false'
+      N8N_DIAGNOSTICS_ENABLED: 'false'
+      N8N_VERSION_NOTIFICATIONS_ENABLED: 'false'
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: 'false'
+      EXECUTIONS_DATA_SAVE_ON_ERROR: none
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: none
+      EXECUTIONS_DATA_SAVE_ON_PROGRESS: 'false'
+      EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: 'false'
+      PARTNER_KEY: ${PARTNER_KEY}
+      DELIVERY_URL: ${DELIVERY_URL:-http://gitea:3000/api/v1/repos/demo/service-requests/issues}
+      RETRY_DELAY_1: ${RETRY_DELAY_1:-5}
+      RETRY_DELAY_2: ${RETRY_DELAY_2:-20}
+      STALE_SECONDS: ${STALE_SECONDS:-60}
+      CLAIM_PAUSE_SECONDS: ${CLAIM_PAUSE_SECONDS:-0}
+    ports: ['127.0.0.1:${N8N_PORT:-5611}:5678']
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./workflows:/workflows:ro
+      - ./.local:/bootstrap:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+  fault-proxy:
+    image: node:24.22.1-bookworm-slim
+    profiles: [faults]
+    command: [node, /app/fault-proxy.mjs]
+    volumes: ['./scripts/fault-proxy.mjs:/app/fault-proxy.mjs:ro']
+volumes:
+  postgres_data:
+  gitea_data:
+  n8n_data:

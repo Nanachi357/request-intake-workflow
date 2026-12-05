@@ -1,0 +1,480 @@
+{
+  "started_at": "2026-12-05T14:24:50.477Z",
+  "configuration": {
+    "retry_seconds": [
+      5,
+      20
+    ],
+    "http_timeout_seconds": 5,
+    "production_stale_seconds": 60,
+    "test_stale_seconds": 8,
+    "test_claim_pause_seconds": 30
+  },
+  "checks": [
+    {
+      "name": "W4 target unavailable and worker restart accepted",
+      "status": 202,
+      "body": {
+        "state": "queued",
+        "issue_url": null,
+        "request_id": "REQ-796480690477"
+      }
+    },
+    {
+      "name": "W4 persisted safe retry",
+      "snapshot": {
+        "request": {
+          "state": "queued",
+          "series": 1,
+          "details": "Synthetic reliability acceptance W4 target unavailable and worker restart",
+          "subject": "W4 target unavailable and worker restart",
+          "attempts": 1,
+          "priority": "high",
+          "revision": 2,
+          "issue_url": null,
+          "attempt_id": "1e3f352d-ab5a-4889-9784-29eafa3e6005",
+          "claimed_at": "2026-12-05T14:24:56.018592+00:00",
+          "created_at": "2026-12-05T14:24:55.255216+00:00",
+          "request_id": "REQ-796480690477",
+          "updated_at": "2026-12-05T14:24:56.095281+00:00",
+          "last_reason": "Confirmed pre-send transport failure: ECONNREFUSED",
+          "issue_number": null,
+          "next_attempt_at": "2026-12-05T14:25:01.095281+00:00"
+        },
+        "attempt_history": [
+          {
+            "reason": "Confirmed pre-send transport failure: ECONNREFUSED",
+            "series": 1,
+            "outcome": "safe_before_send",
+            "attempt_id": "1e3f352d-ab5a-4889-9784-29eafa3e6005",
+            "claimed_at": "2026-12-05T14:24:56.018592+00:00",
+            "request_id": "REQ-796480690477",
+            "finished_at": "2026-12-05T14:24:56.095281+00:00",
+            "attempt_number": 1,
+            "retry_delay_seconds": 5
+          }
+        ],
+        "operator_history": []
+      }
+    },
+    {
+      "name": "W4 PASS",
+      "snapshot": {
+        "request": {
+          "state": "done",
+          "series": 1,
+          "details": "Synthetic reliability acceptance W4 target unavailable and worker restart",
+          "subject": "W4 target unavailable and worker restart",
+          "attempts": 2,
+          "priority": "high",
+          "revision": 4,
+          "issue_url": "http://localhost:5615/demo/service-requests/issues/7",
+          "attempt_id": "2a88dec9-2d5d-4d68-8db4-d07370df05b4",
+          "claimed_at": "2026-12-05T14:25:04.068759+00:00",
+          "created_at": "2026-12-05T14:24:55.255216+00:00",
+          "request_id": "REQ-796480690477",
+          "updated_at": "2026-12-05T14:25:04.209507+00:00",
+          "last_reason": "Gitea returned 201",
+          "issue_number": 7,
+          "next_attempt_at": "2026-12-05T14:25:01.095281+00:00"
+        },
+        "attempt_history": [
+          {
+            "reason": "Confirmed pre-send transport failure: ECONNREFUSED",
+            "series": 1,
+            "outcome": "safe_before_send",
+            "attempt_id": "1e3f352d-ab5a-4889-9784-29eafa3e6005",
+            "claimed_at": "2026-12-05T14:24:56.018592+00:00",
+            "request_id": "REQ-796480690477",
+            "finished_at": "2026-12-05T14:24:56.095281+00:00",
+            "attempt_number": 1,
+            "retry_delay_seconds": 5
+          },
+          {
+            "reason": "Gitea returned 201",
+            "series": 1,
+            "outcome": "delivered",
+            "attempt_id": "2a88dec9-2d5d-4d68-8db4-d07370df05b4",
+            "claimed_at": "2026-12-05T14:25:04.068759+00:00",
+            "request_id": "REQ-796480690477",
+            "finished_at": "2026-12-05T14:25:04.209507+00:00",
+            "attempt_number": 2,
+            "retry_delay_seconds": null
+          }
+        ],
+        "operator_history": []
+      },
+      "issue_count": 1,
+      "restarted_worker": true
+    },
+    {
+      "name": "W5 successful POST response lost accepted",
+      "status": 202,
+      "body": {
+        "state": "queued",
+        "issue_url": null,
+        "request_id": "REQ-796480690478"
+      }
+    },
+    {
+      "name": "W5 PASS",
+      "proxy": {
+        "forwarded": 1,
+        "successful": 1,
+        "dropped": 1
+      },
+      "bad_marker_rejected": "Issue marker mismatch",
+      "closed_issue_requeue_rejected": "Existing open or closed issue found: 8; attach it instead",
+      "concurrent_operators": [
+        {
+          "ok": true,
+          "result": {
+            "applied": true,
+            "revision": 3,
+            "request_id": "REQ-796480690478"
+          }
+        },
+        {
+          "ok": false,
+          "error": "state_or_revision_conflict"
+        }
+      ],
+      "snapshot": {
+        "request": {
+          "state": "done",
+          "series": 1,
+          "details": "Synthetic reliability acceptance W5 successful POST response lost",
+          "subject": "W5 successful POST response lost",
+          "attempts": 1,
+          "priority": "high",
+          "revision": 3,
+          "issue_url": "http://localhost:5615/demo/service-requests/issues/8",
+          "attempt_id": null,
+          "claimed_at": null,
+          "created_at": "2026-12-05T14:25:13.143175+00:00",
+          "request_id": "REQ-796480690478",
+          "updated_at": "2026-12-05T14:25:25.024387+00:00",
+          "last_reason": "Verified closed issue; concurrent operator 1",
+          "issue_number": 8,
+          "next_attempt_at": "2026-12-05T14:25:25.024387+00:00"
+        },
+        "attempt_history": [
+          {
+            "reason": "Transport result uncertain (ECONNRESET); inspect Gitea before retry",
+            "series": 1,
+            "outcome": "uncertain",
+            "attempt_id": "42c97b24-8a55-4039-ba9d-db1d08c1f8a5",
+            "claimed_at": "2026-12-05T14:25:14.041017+00:00",
+            "request_id": "REQ-796480690478",
+            "finished_at": "2026-12-05T14:25:14.278848+00:00",
+            "attempt_number": 1,
+            "retry_delay_seconds": null
+          }
+        ],
+        "operator_history": [
+          {
+            "id": 1,
+            "actor": "intake_operator",
+            "reason": "Verified closed issue; concurrent operator 1",
+            "decision": "attach",
+            "created_at": "2026-12-05T14:25:25.024387+00:00",
+            "request_id": "REQ-796480690478",
+            "new_revision": 3,
+            "old_revision": 2
+          }
+        ]
+      },
+      "issue_count": 1
+    },
+    {
+      "name": "W6 three pre-send refusals accepted",
+      "status": 202,
+      "body": {
+        "state": "queued",
+        "issue_url": null,
+        "request_id": "REQ-796480690479"
+      }
+    },
+    {
+      "name": "W6 exhausted retries and manual recovery PASS",
+      "exhausted": {
+        "request": {
+          "state": "needs_review",
+          "series": 1,
+          "details": "Synthetic reliability acceptance W6 three pre-send refusals",
+          "subject": "W6 three pre-send refusals",
+          "attempts": 3,
+          "priority": "high",
+          "revision": 6,
+          "issue_url": null,
+          "attempt_id": "5c3fb124-5f8e-4f78-a657-af13c704991d",
+          "claimed_at": "2026-12-05T14:26:02.026994+00:00",
+          "created_at": "2026-12-05T14:25:33.085049+00:00",
+          "request_id": "REQ-796480690479",
+          "updated_at": "2026-12-05T14:26:02.052038+00:00",
+          "last_reason": "Confirmed pre-send transport failure: ECONNREFUSED",
+          "issue_number": null,
+          "next_attempt_at": "2026-12-05T14:26:00.069197+00:00"
+        },
+        "attempt_history": [
+          {
+            "reason": "Confirmed pre-send transport failure: ECONNREFUSED",
+            "series": 1,
+            "outcome": "safe_before_send",
+            "attempt_id": "40922afb-2300-48dd-b066-a490bc038b11",
+            "claimed_at": "2026-12-05T14:25:34.051561+00:00",
+            "request_id": "REQ-796480690479",
+            "finished_at": "2026-12-05T14:25:34.160831+00:00",
+            "attempt_number": 1,
+            "retry_delay_seconds": 5
+          },
+          {
+            "reason": "Confirmed pre-send transport failure: ECONNREFUSED",
+            "series": 1,
+            "outcome": "safe_before_send",
+            "attempt_id": "c2c8e89a-c3bf-47b7-ae2c-835d55682994",
+            "claimed_at": "2026-12-05T14:25:40.045544+00:00",
+            "request_id": "REQ-796480690479",
+            "finished_at": "2026-12-05T14:25:40.069197+00:00",
+            "attempt_number": 2,
+            "retry_delay_seconds": 20
+          },
+          {
+            "reason": "Confirmed pre-send transport failure: ECONNREFUSED",
+            "series": 1,
+            "outcome": "safe_before_send",
+            "attempt_id": "5c3fb124-5f8e-4f78-a657-af13c704991d",
+            "claimed_at": "2026-12-05T14:26:02.026994+00:00",
+            "request_id": "REQ-796480690479",
+            "finished_at": "2026-12-05T14:26:02.052038+00:00",
+            "attempt_number": 3,
+            "retry_delay_seconds": null
+          }
+        ],
+        "operator_history": []
+      },
+      "recovered": {
+        "request": {
+          "state": "done",
+          "series": 2,
+          "details": "Synthetic reliability acceptance W6 three pre-send refusals",
+          "subject": "W6 three pre-send refusals",
+          "attempts": 1,
+          "priority": "high",
+          "revision": 9,
+          "issue_url": "http://localhost:5615/demo/service-requests/issues/9",
+          "attempt_id": "8716af1b-9eb5-41c4-bc48-3c78d85fe1bd",
+          "claimed_at": "2026-12-05T14:26:12.021455+00:00",
+          "created_at": "2026-12-05T14:25:33.085049+00:00",
+          "request_id": "REQ-796480690479",
+          "updated_at": "2026-12-05T14:26:12.121078+00:00",
+          "last_reason": "Gitea returned 201",
+          "issue_number": 9,
+          "next_attempt_at": "2026-12-05T14:26:11.019987+00:00"
+        },
+        "attempt_history": [
+          {
+            "reason": "Confirmed pre-send transport failure: ECONNREFUSED",
+            "series": 1,
+            "outcome": "safe_before_send",
+            "attempt_id": "40922afb-2300-48dd-b066-a490bc038b11",
+            "claimed_at": "2026-12-05T14:25:34.051561+00:00",
+            "request_id": "REQ-796480690479",
+            "finished_at": "2026-12-05T14:25:34.160831+00:00",
+            "attempt_number": 1,
+            "retry_delay_seconds": 5
+          },
+          {
+            "reason": "Confirmed pre-send transport failure: ECONNREFUSED",
+            "series": 1,
+            "outcome": "safe_before_send",
+            "attempt_id": "c2c8e89a-c3bf-47b7-ae2c-835d55682994",
+            "claimed_at": "2026-12-05T14:25:40.045544+00:00",
+            "request_id": "REQ-796480690479",
+            "finished_at": "2026-12-05T14:25:40.069197+00:00",
+            "attempt_number": 2,
+            "retry_delay_seconds": 20
+          },
+          {
+            "reason": "Confirmed pre-send transport failure: ECONNREFUSED",
+            "series": 1,
+            "outcome": "safe_before_send",
+            "attempt_id": "5c3fb124-5f8e-4f78-a657-af13c704991d",
+            "claimed_at": "2026-12-05T14:26:02.026994+00:00",
+            "request_id": "REQ-796480690479",
+            "finished_at": "2026-12-05T14:26:02.052038+00:00",
+            "attempt_number": 3,
+            "retry_delay_seconds": null
+          },
+          {
+            "reason": "Gitea returned 201",
+            "series": 2,
+            "outcome": "delivered",
+            "attempt_id": "8716af1b-9eb5-41c4-bc48-3c78d85fe1bd",
+            "claimed_at": "2026-12-05T14:26:12.021455+00:00",
+            "request_id": "REQ-796480690479",
+            "finished_at": "2026-12-05T14:26:12.121078+00:00",
+            "attempt_number": 1,
+            "retry_delay_seconds": null
+          }
+        ],
+        "operator_history": [
+          {
+            "id": 2,
+            "actor": "intake_operator",
+            "reason": "Checked all open and closed issues; Gitea restored",
+            "decision": "requeue",
+            "created_at": "2026-12-05T14:26:11.019987+00:00",
+            "request_id": "REQ-796480690479",
+            "new_revision": 7,
+            "old_revision": 6
+          }
+        ]
+      },
+      "issue_count": 1
+    },
+    {
+      "name": "W6 worker killed after claim accepted",
+      "status": 202,
+      "body": {
+        "state": "queued",
+        "issue_url": null,
+        "request_id": "REQ-796480690480"
+      }
+    },
+    {
+      "name": "W6 stale sending and manual recovery PASS",
+      "claimed": {
+        "request": {
+          "state": "sending",
+          "series": 1,
+          "details": "Synthetic reliability acceptance W6 worker killed after claim",
+          "subject": "W6 worker killed after claim",
+          "attempts": 1,
+          "priority": "high",
+          "revision": 1,
+          "issue_url": null,
+          "attempt_id": "a75f9eeb-66bc-4e0a-92aa-f758b1a1b65e",
+          "claimed_at": "2026-12-05T14:26:20.042332+00:00",
+          "created_at": "2026-12-05T14:26:19.692087+00:00",
+          "request_id": "REQ-796480690480",
+          "updated_at": "2026-12-05T14:26:20.042332+00:00",
+          "last_reason": null,
+          "issue_number": null,
+          "next_attempt_at": "2026-12-05T14:26:19.692087+00:00"
+        },
+        "attempt_history": [
+          {
+            "reason": null,
+            "series": 1,
+            "outcome": null,
+            "attempt_id": "a75f9eeb-66bc-4e0a-92aa-f758b1a1b65e",
+            "claimed_at": "2026-12-05T14:26:20.042332+00:00",
+            "request_id": "REQ-796480690480",
+            "finished_at": null,
+            "attempt_number": 1,
+            "retry_delay_seconds": null
+          }
+        ],
+        "operator_history": []
+      },
+      "quarantined": {
+        "request": {
+          "state": "needs_review",
+          "series": 1,
+          "details": "Synthetic reliability acceptance W6 worker killed after claim",
+          "subject": "W6 worker killed after claim",
+          "attempts": 1,
+          "priority": "high",
+          "revision": 2,
+          "issue_url": null,
+          "attempt_id": "a75f9eeb-66bc-4e0a-92aa-f758b1a1b65e",
+          "claimed_at": "2026-12-05T14:26:20.042332+00:00",
+          "created_at": "2026-12-05T14:26:19.692087+00:00",
+          "request_id": "REQ-796480690480",
+          "updated_at": "2026-12-05T14:26:40.07153+00:00",
+          "last_reason": "Sending lease expired; issue may exist",
+          "issue_number": null,
+          "next_attempt_at": "2026-12-05T14:26:19.692087+00:00"
+        },
+        "attempt_history": [
+          {
+            "reason": "Sending lease expired; issue may exist",
+            "series": 1,
+            "outcome": "uncertain",
+            "attempt_id": "a75f9eeb-66bc-4e0a-92aa-f758b1a1b65e",
+            "claimed_at": "2026-12-05T14:26:20.042332+00:00",
+            "request_id": "REQ-796480690480",
+            "finished_at": "2026-12-05T14:26:40.07153+00:00",
+            "attempt_number": 1,
+            "retry_delay_seconds": null
+          }
+        ],
+        "operator_history": []
+      },
+      "recovered": {
+        "request": {
+          "state": "done",
+          "series": 2,
+          "details": "Synthetic reliability acceptance W6 worker killed after claim",
+          "subject": "W6 worker killed after claim",
+          "attempts": 1,
+          "priority": "high",
+          "revision": 5,
+          "issue_url": "http://localhost:5615/demo/service-requests/issues/10",
+          "attempt_id": "89ffb97d-c97e-4d92-928d-a49c534275b0",
+          "claimed_at": "2026-12-05T14:26:42.032356+00:00",
+          "created_at": "2026-12-05T14:26:19.692087+00:00",
+          "request_id": "REQ-796480690480",
+          "updated_at": "2026-12-05T14:26:42.178025+00:00",
+          "last_reason": "Gitea returned 201",
+          "issue_number": 10,
+          "next_attempt_at": "2026-12-05T14:26:40.842215+00:00"
+        },
+        "attempt_history": [
+          {
+            "reason": "Sending lease expired; issue may exist",
+            "series": 1,
+            "outcome": "uncertain",
+            "attempt_id": "a75f9eeb-66bc-4e0a-92aa-f758b1a1b65e",
+            "claimed_at": "2026-12-05T14:26:20.042332+00:00",
+            "request_id": "REQ-796480690480",
+            "finished_at": "2026-12-05T14:26:40.07153+00:00",
+            "attempt_number": 1,
+            "retry_delay_seconds": null
+          },
+          {
+            "reason": "Gitea returned 201",
+            "series": 2,
+            "outcome": "delivered",
+            "attempt_id": "89ffb97d-c97e-4d92-928d-a49c534275b0",
+            "claimed_at": "2026-12-05T14:26:42.032356+00:00",
+            "request_id": "REQ-796480690480",
+            "finished_at": "2026-12-05T14:26:42.178025+00:00",
+            "attempt_number": 1,
+            "retry_delay_seconds": null
+          }
+        ],
+        "operator_history": [
+          {
+            "id": 3,
+            "actor": "intake_operator",
+            "reason": "No issue in open or closed list after worker interruption; target healthy",
+            "decision": "requeue",
+            "created_at": "2026-12-05T14:26:40.842215+00:00",
+            "request_id": "REQ-796480690480",
+            "new_revision": 3,
+            "old_revision": 2
+          }
+        ]
+      },
+      "late_result": {
+        "error": "stale_attempt",
+        "applied": false
+      },
+      "issue_count_after_old_wait": 1
+    }
+  ],
+  "result": "PASS",
+  "finished_at": "2026-12-05T14:27:15.009Z"
+}

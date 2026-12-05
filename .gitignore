@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.local/
+node_modules/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*.bak
+evidence/final-review/**/*.log
