@@ -41,5 +41,7 @@ for(const sql of ['SELECT * FROM requests LIMIT 1;','SELECT * FROM claim_request
 const restored=JSON.parse(execFileSync('docker',['compose','exec','-T','n8n','node','-e',
   "console.log(JSON.stringify(Object.fromEntries(['DELIVERY_URL','RETRY_DELAY_1','RETRY_DELAY_2','STALE_SECONDS','CLAIM_PAUSE_SECONDS'].map(k=>[k,process.env[k]]))))"],{encoding:'utf8'}));
 assert.deepEqual(restored,{DELIVERY_URL:'http://gitea:3000/api/v1/repos/demo/service-requests/issues',RETRY_DELAY_1:'5',RETRY_DELAY_2:'20',STALE_SECONDS:'60',CLAIM_PAUSE_SECONDS:'0'});
+const binaryMode=execFileSync('docker',['compose','exec','-T','n8n','node','-e',"process.stdout.write(process.env.N8N_DEFAULT_BINARY_DATA_MODE||'')"],{encoding:'utf8'}).trim();
+assert.equal(binaryMode,'default','Request bodies must use inline binary storage to avoid shared temporary-file deletion');
 const result={result:'PASS',date:new Date().toISOString(),classifications,empty_key_checks:emptyKeyChecks,null_revision_check:nullRevision,operator_permissions:denied,restored_configuration:restored};
 fs.writeFileSync('evidence/boundaries.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));

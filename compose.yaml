@@ -49,6 +49,8 @@ services:
       WEBHOOK_URL: http://localhost:${N8N_PORT:-5611}/
       N8N_SECURE_COOKIE: 'false'
       N8N_DIAGNOSTICS_ENABLED: 'false'
+      CODE_ENABLE_STDOUT: 'true'
+      N8N_DEFAULT_BINARY_DATA_MODE: 'default'
       N8N_VERSION_NOTIFICATIONS_ENABLED: 'false'
       N8N_BLOCK_ENV_ACCESS_IN_NODE: 'false'
       EXECUTIONS_DATA_SAVE_ON_ERROR: none
