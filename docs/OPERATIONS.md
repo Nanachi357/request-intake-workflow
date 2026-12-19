@@ -57,6 +57,17 @@ The first command uses fresh credentials, a separate project/network/volumes and
 
 Review hardening: malformed JSON returns 400, authentication is checked first, request IDs cannot end in a newline, and text with NUL or unpaired Unicode surrogates returns 400 rather than a misleading journal-outage response. The intake webhook reads binary/raw input and parses JSON inside its validation node so these responses remain under workflow control.
 
+For pinned n8n 2.10.4, `N8N_DEFAULT_BINARY_DATA_MODE=default` keeps these small JSON bodies inline in execution memory. This avoids the filesystem manager's shared temporary-directory lifecycle under concurrent webhooks; the webhook remains in binary-input mode and still parses JSON inside validation. Do not substitute `rawBody`, which changes malformed-JSON/authentication responses before workflow validation. Review this version-specific storage setting when upgrading n8n; inline bodies consume memory rather than shared temporary binary files.
+
+Reproduce the body-race comparison on separate fresh isolated stacks (free ports 5614/5615, run sequentially):
+
+```powershell
+node scripts/verify-body-races.mjs --baseline-filesystem
+node scripts/verify-body-races.mjs
+```
+
+Each command runs two fresh series, each with three setups and four cases per setup. Every performed case uses ten simultaneous normalized repeats and ten simultaneous first-intake requests with fresh IDs; failed cases stay failed and are not resubmitted. The baseline changes storage only in its disposable copy and may exit nonzero. Reports, all captured outcomes, journal/issue verification, filtered body markers and private logs are under `.local/body-races/<attempt>/`. This command never starts the main demo. During coordinated local work, take the shared Docker lock around the whole command and its cleanup.
+
 `POST /webhook/service-requests`, `X-Partner-Key`, `Content-Type: application/json`. See `fixtures/request.json` and `fixtures/expected-responses.json`. Only the four documented fields are allowed; subject/details are trimmed before storage/comparison. A first request returns 202 only after the database node finishes its committed transaction. An identical repeat returns 200, changed content with the same ID returns 409. Invalid key/body return 401/400. Database errors return 503.
 
 `GET /webhook/request-status?request_id=REQ-1042` uses the same header. Returns 200 with `request_id`, `state`, `issue_url`, or 404 for an unknown ID.
@@ -110,6 +121,7 @@ Rebuild exports after changing the generator, then rerun setup:
 
 ```powershell
 node scripts/build-workflows.mjs
+node scripts/verify-workflow-exports.mjs
 node scripts/setup.mjs
 ```
 

@@ -47,6 +47,12 @@ The baseline is an observed UI replay, excluding login and initial repository na
 
 ## Verify W1–W6
 
+[CI acceptance guide](docs/CI.md): a local/hosted wrapper for all eight shared stages, isolated credentials and safe failure summaries. See [GitHub Actions runs](https://github.com/Nanachi357/request-intake-workflow/actions/workflows/ci.yml) for the result on each commit tested.
+
+```powershell
+node scripts/ci.mjs
+```
+
 ```powershell
 node scripts/verify.mjs
 node scripts/verify-reliability.mjs
