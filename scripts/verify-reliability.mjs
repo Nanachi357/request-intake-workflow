@@ -61,7 +61,7 @@ try{
   const contenders=await Promise.all([1,2].map(i=>childOperator(['attach',w5,'--issue',String(created.number),'--revision',String(w5review.request.revision),'--reason','Verified closed issue; concurrent operator '+i])));
   assert.equal(contenders.filter(x=>x.ok).length,1);assert.match(contenders.find(x=>!x.ok).error,/state_or_revision_conflict/);
   const w5done=await state(w5,'done');assert.equal(w5done.operator_history.length,1);await assertCount(w5,1);
-  record('W5 PASS',{proxy:stats,bad_marker_rejected:badMarker,closed_issue_requeue_rejected:closedRejected,concurrent_operators:contenders,snapshot:w5done,issue_count:1});
+  record('W5 PASS',{proxy:stats,quarantined:w5review,verified_issue_number:created.number,bad_marker_rejected:badMarker,closed_issue_requeue_rejected:closedRejected,concurrent_operators:contenders,snapshot:w5done,issue_count:1});
   // W6a: three CONFIRMED pre-send refusals exhaust the automatic series.
   await configure();await stopTarget();
   const w6=await submit('W6 three pre-send refusals');const exhausted=await state(w6,'needs_review');

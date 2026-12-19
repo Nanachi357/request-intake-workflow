@@ -15,6 +15,15 @@ function check(name,result,expected){assert.equal(result.status,expected,name);r
 async function done(id){for(let i=0;i<50;i++){const r=await call('/request-status?request_id='+encodeURIComponent(id));if(r.body.state==='done')return r;await new Promise(r=>setTimeout(r,500));}throw Error('Not delivered: '+id);}
 check('malformed JSON',await call('/service-requests','{'),400);
 check('wrong key wins over malformed body',await call('/service-requests','{','wrong'),401);
+check('empty raw body',await call('/service-requests',''),400);
+check('wrong key wins over empty body',await call('/service-requests','','wrong'),401);
+check('whitespace raw body',await call('/service-requests','   '),400);
+const gitea=`http://localhost:${env.GITEA_PORT||5612}/api/v1/repos/demo/service-requests/issues`;
+async function issueCount(){let count=0;for(let page=1;;page++){const r=await fetch(gitea+'?state=all&limit=50&page='+page);assert.equal(r.status,200);const rows=await r.json();count+=rows.length;if(rows.length<50)return count;}}
+const countBefore422=await issueCount();
+const invalidIssue=await fetch(gitea,{method:'POST',headers:{Authorization:'token '+fs.readFileSync('.local/gitea-token','utf8').trim(),'Content-Type':'application/json'},body:JSON.stringify({title:''})});
+check('Gitea rejects invalid issue without creating it',{status:invalidIssue.status,body:{issue_count_unchanged:(await issueCount())===countBefore422}},422);
+assert.equal(report.checks.at(-1).body.issue_count_unchanged,true);
 for(const [name,value]of [
   ['null body',null],['array body',[]],['unknown field',{...sample,extra:true}],['missing priority',Object.fromEntries(Object.entries(sample).filter(([k])=>k!=='priority'))],
   ['invalid priority',{...sample,priority:'urgent'}],['newline ID',{...sample,request_id:sample.request_id+'\n'}],
