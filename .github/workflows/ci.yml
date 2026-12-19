@@ -1,0 +1,60 @@
+name: Request intake acceptance
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: request-intake-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout complete history for credential audit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up supported Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Check Docker and Compose v2
+        run: |
+          docker info > /dev/null
+          docker compose version
+
+      - name: Prepare current candidate in an isolated copy
+        id: prepare
+        run: node scripts/ci.mjs prepare
+
+      - name: Run all eight acceptance stages and credential audit
+        timeout-minutes: 18
+        env:
+          CI_STATE_PATH: ${{ steps.prepare.outputs.state }}
+        run: node scripts/ci.mjs run
+
+      - name: Scoped fallback cleanup
+        if: ${{ always() }}
+        timeout-minutes: 3
+        env:
+          CI_STATE_PATH: ${{ steps.prepare.outputs.state }}
+        run: node scripts/ci.mjs cleanup
+
+      - name: Publish allowlisted current-attempt summary
+        if: ${{ always() }}
+        timeout-minutes: 1
+        env:
+          CI_STATE_PATH: ${{ steps.prepare.outputs.state }}
+        run: node scripts/ci.mjs summary

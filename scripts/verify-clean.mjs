@@ -7,17 +7,26 @@ import {fileURLToPath} from 'node:url';
 const exec=promisify(execFile),root=fileURLToPath(new URL('..',import.meta.url));
 process.chdir(root);
 const run=new Date().toISOString().replaceAll(/[-:.]/g,'');
-const project='request-intake-review-'+run.toLowerCase();
+const prefix=process.env.VERIFY_CLEAN_PROJECT_PREFIX||'request-intake-review';
+if(!/^request-intake-(?:review|ci-[a-f0-9]{16})$/.test(prefix))throw Error('Invalid isolated project prefix');
+const project=prefix+'-'+run.toLowerCase();
 const destination=path.join(root,'.local','clean review',run);
 const output=path.join(root,'evidence','final-review',run);
 fs.mkdirSync(destination,{recursive:true});fs.mkdirSync(output,{recursive:true});
+const registry=process.env.VERIFY_CLEAN_STATE?path.resolve(process.env.VERIFY_CLEAN_STATE):null;
+if(registry&&registry!==path.join(root,'.local','ci-clean-state.json'))throw Error('Invalid clean-state registry path');
+const startedAt=new Date().toISOString();
+function checkpoint(steps=[],phase='allocated'){
+  if(registry){fs.mkdirSync(path.dirname(registry),{recursive:true});fs.writeFileSync(registry,JSON.stringify({run,project,destination,output,started_at:startedAt,steps,phase},null,2)+'\n');}
+}
+checkpoint();
 const files=[...new Set(execFileSync('git',['ls-files','--cached','--others','--exclude-standard','-z'],{encoding:'utf8'}).split('\0').filter(Boolean))]
   .filter(f=>!f.startsWith('evidence/final-review/'));
 const manifest=[];
 for(const file of files){
   if(file==='.env'||file.startsWith('.local/')||file.startsWith('node_modules/'))throw Error('Private file in publication candidate: '+file);
   const to=path.resolve(destination,file);if(!to.startsWith(destination+path.sep))throw Error('Unsafe copy path');
-  fs.mkdirSync(path.dirname(to),{recursive:true});const bytes=fs.readFileSync(path.join(root,file));fs.writeFileSync(to,bytes);
+  fs.mkdirSync(path.dirname(to),{recursive:true});const bytes=fs.readFileSync(path.join(root,file));fs.writeFileSync(to,bytes);fs.chmodSync(to,fs.statSync(path.join(root,file)).mode&0o777);
   manifest.push({file,sha256:crypto.createHash('sha256').update(bytes).digest('hex')});
 }
 const passwords=['DB_PASSWORD','N8N_DB_PASSWORD','GITEA_DB_PASSWORD','JOURNAL_DB_PASSWORD','N8N_ENCRYPTION_KEY','PARTNER_KEY','GITEA_ADMIN_PASSWORD','OPERATOR_DB_PASSWORD'];
@@ -25,19 +34,23 @@ fs.writeFileSync(path.join(destination,'.env'),passwords.map(k=>k+'='+crypto.ran
 // Only the child processes see this independent project name and its own env file.
 const childEnv={...process.env,COMPOSE_PROJECT_NAME:project};
 for(const k of [...passwords,'N8N_PORT','GITEA_PORT','DELIVERY_URL','CLAIM_PAUSE_SECONDS','STALE_SECONDS','RETRY_DELAY_1','RETRY_DELAY_2'])delete childEnv[k];
-const report={started_at:new Date().toISOString(),project,ports:{n8n:5614,gitea:5615},fresh_credentials:true,fresh_volumes:true,workspace_contains_space:true,manifest,steps:[]};
+const report={started_at:startedAt,project,ports:{n8n:5614,gitea:5615},fresh_credentials:true,fresh_volumes:true,workspace_contains_space:true,manifest,steps:[]};
 async function step(name,args){
   console.log('Running clean check:',name);const started=Date.now();
+  const entry={name,result:'RUNNING',started_at:new Date().toISOString()};report.steps.push(entry);checkpoint(report.steps,'running');
   try{const {stdout,stderr}=await exec(process.execPath,args,{cwd:destination,env:childEnv,maxBuffer:16*1024*1024});
-    fs.writeFileSync(path.join(destination,name+'-pass.log'),stdout+stderr);report.steps.push({name,result:'PASS',seconds:Math.round((Date.now()-started)/100)/10});
+    fs.writeFileSync(path.join(destination,name+'-pass.log'),stdout+stderr);Object.assign(entry,{result:'PASS',seconds:Math.round((Date.now()-started)/100)/10});checkpoint(report.steps,'running');
     console.log('PASS:',name);
   }catch(error){
     // Logs stay private on failure until the secret scanner has checked them.
     fs.writeFileSync(path.join(destination,name+'-failure.log'),(error.stdout||'')+(error.stderr||''));
+    Object.assign(entry,{result:'FAIL',seconds:Math.round((Date.now()-started)/100)/10});checkpoint(report.steps,'failed');
     throw Error(name+' failed; private diagnostics in clean workspace');
   }
 }
 try{
+  await exec(process.execPath,['scripts/verify-workflow-exports.mjs'],{cwd:destination,env:childEnv});
+  report.workflow_exports='PASS';
   await step('setup',['scripts/setup.mjs']);
   await step('W1-W3',['scripts/verify.mjs','--canonical']);
   await step('contract',['scripts/verify-contract.mjs']);
@@ -65,6 +78,7 @@ finally{
   try{await exec('docker',['compose','-p',project,'--profile','faults','down','--volumes','--remove-orphans'],{cwd:destination,env:childEnv,maxBuffer:4*1024*1024});report.review_resources_removed=true;}
   catch{report.review_resources_removed=false;report.result='FAIL';report.cleanup_error='Docker cleanup failed; use the reported review project name to remove only its resources';process.exitCode=1;}
   report.finished_at=new Date().toISOString();
+  checkpoint(report.steps,'finished');
   fs.writeFileSync(path.join(output,'result.json'),JSON.stringify(report,null,2)+'\n');
   fs.writeFileSync(path.join(root,'evidence','final-review','latest.json'),JSON.stringify({run,result:report.result,report:path.relative(root,path.join(output,'result.json')).replaceAll('\\','/')},null,2)+'\n');
   console.log('Clean review result:',report.result,'Evidence:',path.relative(root,output));
